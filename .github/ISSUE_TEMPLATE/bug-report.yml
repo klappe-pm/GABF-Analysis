@@ -11,7 +11,7 @@ body:
     attributes:
       label: Where did it happen?
       options:
-        - Live site (klappe-pm.github.io/GABF-Analysis)
+        - Live site (gabf.beer)
         - Single file dashboard (gabf-dashboard.html)
         - A script or npm command
         - A workflow (GitHub Actions)

@@ -8,11 +8,11 @@
 
 ## browser-preferences
 
-The site stores your theme and filter preferences locally in your browser. These preferences are not sent to the project maintainers. Filters can also appear in the page URL when you share a view. You can remove saved preferences by clearing the site's browser storage.
+The site stores your last filter selection and any views you save in your browser's local storage. This data is not sent to the project maintainers. Filters can also appear in the page URL when you share a view. You can remove saved preferences by clearing the site's browser storage.
 
 ## hosting-and-external-links
 
-The published site is hosted on GitHub Pages. Hosting services may process technical information when serving pages under their own privacy policies. Links to brewery websites and other external resources take you to services governed by their own policies.
+The published site at https://gabf.beer/ is served from Amazon S3 behind Amazon CloudFront, with DNS in Amazon Route 53. Hosting services may process technical information when serving pages under their own privacy policies. Links to brewery websites and other external resources take you to services governed by their own policies.
 
 ## scope
 

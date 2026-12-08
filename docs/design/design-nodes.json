@@ -53,7 +53,7 @@
     "copy:first-time.lede": { "kind": "copy", "content": "Breweries whose first GABF medal in the loaded results came in 2026, with each of their 2026 medals and the field each medal beat.", "consumes": [] },
     "copy:explorer.title": { "kind": "copy", "content": "What changed between years?", "consumes": [] },
     "copy:about.title": { "kind": "copy", "content": "About this site", "consumes": [] },
-    "copy:about.lede": { "kind": "copy", "content": "An independent analysis of Great American Beer Festival competition results, built from public data and published with GitHub Pages. Charts are drawn with Apache ECharts; each one has a table view and saves as a PNG. The source code and data are public.", "consumes": [] },
+    "copy:about.lede": { "kind": "copy", "content": "An independent analysis of Great American Beer Festival competition results, built from public data and published at gabf.beer. Charts are drawn with Apache ECharts; each one has a table view and saves as a PNG. The source code and data are public.", "consumes": [] },
     "copy:categories-index.title": { "kind": "copy", "content": "Categories", "consumes": [] },
     "copy:empty.title": { "kind": "copy", "content": "No medals match these filters.", "consumes": [] },
     "copy:empty.remove-hint": { "kind": "copy", "content": "Remove a filter to widen the view.", "consumes": [] },
