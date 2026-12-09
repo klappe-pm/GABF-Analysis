@@ -1,0 +1,20 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 1200" role="img" aria-label="GABF Analysis logo: gold, silver and bronze medals on a podium">
+  <rect width="1200" height="1200" fill="#f6e7c1"/>
+  <g>
+    <rect x="170" y="560" width="270" height="250" rx="18" fill="#2d6a4f"/>
+    <rect x="465" y="450" width="270" height="360" rx="18" fill="#1f4f3a"/>
+    <rect x="760" y="640" width="270" height="170" rx="18" fill="#2d6a4f"/>
+    <g stroke="#2a2112" stroke-width="14">
+      <circle cx="305" cy="420" r="112" fill="#aab2ba"/>
+      <circle cx="600" cy="300" r="124" fill="#e0a92a"/>
+      <circle cx="895" cy="500" r="112" fill="#c47a45"/>
+    </g>
+    <g fill="none" stroke="#fff" stroke-opacity=".55" stroke-width="10">
+      <circle cx="305" cy="420" r="74"/><circle cx="600" cy="300" r="84"/><circle cx="895" cy="500" r="74"/>
+    </g>
+    <g font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" fill="#fff" text-anchor="middle">
+      <text x="305" y="725" font-size="120">2</text><text x="600" y="670" font-size="150">1</text><text x="895" y="770" font-size="110">3</text>
+    </g>
+  </g>
+  <text x="600" y="1030" font-family="Helvetica Neue, Arial, sans-serif" font-weight="800" font-size="210" letter-spacing="-6" fill="#2a2112" text-anchor="middle">GABF</text>
+</svg>
