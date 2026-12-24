@@ -22,6 +22,7 @@ reports/*-page*.png
 CLAUDE.md
 .impeccable/
 web/.next/
+web/next-env.d.ts
 web/out/
 web/*.tsbuildinfo
 /breweries/
