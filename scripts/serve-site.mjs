@@ -9,33 +9,25 @@
 //   node scripts/serve-site.mjs [--dir _site] [--port 8090]
 
 import { createServer } from 'node:http';
-import { existsSync, readFileSync, statSync } from 'node:fs';
-import { extname, join, normalize, resolve } from 'node:path';
+import { existsSync } from 'node:fs';
+import { extname, join, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
+import { createHandler } from '../vendor/static-site-check/serve.mjs';
 import { ROOT, parseArgs } from './lib/paths.mjs';
 
-const TYPES = {
-  '.html': 'text/html; charset=utf-8', '.js': 'text/javascript; charset=utf-8', '.mjs': 'text/javascript; charset=utf-8', '.css': 'text/css; charset=utf-8',
-  '.json': 'application/json', '.txt': 'text/plain; charset=utf-8', '.svg': 'image/svg+xml', '.png': 'image/png', '.jpg': 'image/jpeg', '.ico': 'image/x-icon',
-  '.woff2': 'font/woff2', '.csv': 'text/csv; charset=utf-8', '.xml': 'application/xml', '.webmanifest': 'application/manifest+json',
-};
-
-// The key CloudFront asks the bucket for, after the viewer-request function.
+// The key CloudFront asks the bucket for, after the viewer-request function. The vendored handler's
+// 'cloudfront' rules apply the same mapping; this function states it for the tests.
 export function objectKey(uri) {
   if (uri.endsWith('/')) return `${uri}index.html`;
   if (!extname(uri.split('/').pop())) return `${uri}/index.html`;
   return uri;
 }
 
+// The handler is static-site-check's (vendor/). It answers GET and HEAD only, and treats a name starting
+// with a dot (other than .well-known at the top), a link that leaves the folder and a name in another
+// case as a miss.
 export function createSiteServer(dir) {
-  return createServer((req, res) => {
-    const uri = normalize(decodeURIComponent(req.url.split('?')[0].split('#')[0])).replace(/^(\.\.[/\\])+/, '');
-    const file = join(dir, objectKey(uri));
-    const found = file.startsWith(dir) && existsSync(file) && statSync(file).isFile();
-    const path = found ? file : join(dir, '404.html');
-    res.writeHead(found ? 200 : 404, { 'content-type': TYPES[extname(path)] ?? 'application/octet-stream' });
-    res.end(readFileSync(path));
-  });
+  return createServer(createHandler(dir, { rules: 'cloudfront' }));
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1]).href) {
