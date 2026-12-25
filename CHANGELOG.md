@@ -4,6 +4,8 @@ Notable changes to GABF Analysis, newest first. Each entry links the merged pull
 
 ## Unreleased
 
+- The filtered results download writes text that starts like a formula with a leading apostrophe, so a spreadsheet shows it and does not run it.
+- The brewery site scraper checks every redirect before following it, so one cannot lead to a refused host or a page its robots.txt disallows. A profile that fails no longer stops the run or loses the report.
 - The local servers use two small MIT licensed utilities copied into `vendor/`: static-site-check serves `_site/` with the CloudFront address rules (`npm run site:serve`) and `web/out` for the browser scripts, and request-guards checks the origin and bounds the body of the review edit endpoints. A malformed address no longer crashes `npm run site:serve`, and an edit over 100 KB is answered 413 instead of a dropped connection. `vendor/sources.json` records every copied file and `tests/vendor.test.mjs` fails on an edit.
 - CI and deployment rebuilt: `ci.yml` runs every gate (including the web/ build and the rendered design system audit) as the required `build` check. Publishing moved from GitHub Pages to AWS: `buildspec.yml` (AWS CodeBuild) publishes every push to main to an S3 bucket behind CloudFront at gabf.beer, and `npm run site:dns` checks the domain. The Material 3 app in web/ is served at the site root with the older pages kept at their URLs (`docs/deployment.md`). `gabf-dashboard.html`, `gabf-explorer.html`, and the chart gallery are build outputs and are no longer committed.
 - Project README rewritten with a banner, status and data badges, quick start, pipeline overview, and honesty notes.

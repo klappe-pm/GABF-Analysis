@@ -114,11 +114,15 @@ export async function scrapeProfile(profile, { maxPages = 6 } = {}) {
   return { found, tried: [...new Set(tried)], retrieved: retrieved ?? new Date().toISOString().slice(0, 10), unresolved, lookup };
 }
 
-async function pool(items, n, fn) {
-  const out = [];
+// Runs fn over every item, n at a time. An item that throws goes to onError, and the rest still run.
+export async function pool(items, n, fn, onError) {
   let i = 0;
-  await Promise.all(Array.from({ length: n }, async () => { while (i < items.length) { const k = i++; out[k] = await fn(items[k]); } }));
-  return out;
+  await Promise.all(Array.from({ length: n }, async () => {
+    while (i < items.length) {
+      const item = items[i++];
+      try { await fn(item); } catch (e) { onError(item, e); }
+    }
+  }));
 }
 
 async function main() {
@@ -154,6 +158,10 @@ async function main() {
     } else entry.wrote = Object.keys(res.found).filter((k) => j.missing.includes(k));
     report.push(entry);
     console.log(`${j.f}: ${entry.wrote.length ? entry.wrote.join(', ') : 'nothing new'} (${entry.tried} pages tried)`);
+  }, (j, e) => {
+    report.push({ file: j.f, wrote: [], tried: 0, unresolved: [`failed: ${e.message}`] });
+    console.error(`${j.f}: failed, ${e.message}`);
+    process.exitCode = 1;
   });
   const cache = resolve(ROOT, 'data/cache');
   mkdirSync(cache, { recursive: true });

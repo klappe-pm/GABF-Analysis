@@ -95,7 +95,8 @@ function Stats({ rows, copy }: { rows: P.MedalRow[]; copy: ReturnType<typeof mak
 
 function csvOf(rows: P.MedalRow[]) {
   const cols = ['year', 'competition', 'category_number', 'category_name', 'category_type', 'entries', 'medal', 'beer_name', 'brewery_name', 'brewery_location', 'city', 'state', 'region', 'fed_district', 'fed_district_name', 'fed_district_method', 'style_family', 'abv_min', 'abv_max', 'abv', 'brewery_type', 'ownership_type', 'parent', 'distribution_channel'];
-  const quote = (v: unknown) => { const s = String(v ?? ''); return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
+  // Text that starts like a formula gets a leading apostrophe, so a spreadsheet shows it and does not run it.
+  const quote = (v: unknown) => { const raw = String(v ?? ''); const s = typeof v === 'string' && /^[=+\-@\t\r]/.test(raw) ? `'${raw}` : raw; return /[",\n]/.test(s) ? `"${s.replace(/"/g, '""')}"` : s; };
   return [cols.join(','), ...rows.map((r) => cols.map((c) => quote(r[c])).join(','))].join('\n');
 }
 
