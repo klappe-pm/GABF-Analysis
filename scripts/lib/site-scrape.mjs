@@ -23,6 +23,7 @@ export const AGENT_TOKEN = 'gabf-analysis-research';
 export const REQUEST_GAP_MS = 3500;
 export const CACHE_DIR = resolve(ROOT, 'data/cache/brewery-sites');
 const MAX_BYTES = 2_000_000;
+const MAX_REDIRECTS = 5;
 const REFUSED_HOSTS = /(^|\.)(untappd\.com|beeradvocate\.com|ratebeer\.com)$/i;
 
 const sleep = (ms) => new Promise((r) => setTimeout(r, ms));
@@ -95,13 +96,32 @@ async function rawGet(state, url, accept) {
     const ctl = new AbortController();
     const timer = setTimeout(() => ctl.abort(), 20000);
     try {
-      const res = await fetch(url, { headers: { 'user-agent': USER_AGENT, accept }, redirect: 'follow', signal: ctl.signal });
+      const res = await fetch(url, { headers: { 'user-agent': USER_AGENT, accept }, redirect: 'manual', signal: ctl.signal });
+      const location = res.status >= 300 && res.status < 400 ? res.headers.get('location') : null;
+      if (location) { await res.body?.cancel(); return { status: res.status, type: '', body: '', finalUrl: url, location: new URL(location, url).href }; }
       const type = res.headers.get('content-type') ?? '';
       let body = '';
       if (/text|xml|json|html/i.test(type) || type === '') body = (await res.text()).slice(0, MAX_BYTES);
       return { status: res.status, type, body, finalUrl: res.url || url };
     } finally { clearTimeout(timer); }
   });
+}
+
+const refusal = (u) => (!/^https?:$/.test(u.protocol) ? 'not http' : REFUSED_HOSTS.test(u.hostname) ? 'host is never scraped' : null);
+
+// Follow redirects one step at a time. `check` looks at every address before it is asked for, so a redirect
+// cannot lead to a refused host or a page its robots.txt disallows.
+async function getFollowing(url, accept, check) {
+  let next = url;
+  for (let hop = 0; hop <= MAX_REDIRECTS; hop += 1) {
+    const u = new URL(next);
+    const skipped = refusal(u) ?? (await check(u));
+    if (skipped) { stats.blocked += 1; return { skipped }; }
+    const r = await rawGet(hostState(u.host), next, accept);
+    if (!r.location) return r;
+    next = r.location;
+  }
+  return { skipped: 'too many redirects' };
 }
 
 export async function getRobots(origin) {
@@ -113,9 +133,9 @@ export async function getRobots(origin) {
   let text = '';
   if (hit) { stats.cached += 1; text = hit.body; } else {
     try {
-      const r = await rawGet(state, robotsUrl, 'text/plain');
+      const r = await getFollowing(robotsUrl, 'text/plain', () => null);
       text = r.status === 200 ? r.body : '';
-      writeCache(robotsUrl, { url: robotsUrl, finalUrl: r.finalUrl, status: r.status, type: r.type, body: text });
+      if (!r.skipped) writeCache(robotsUrl, { url: robotsUrl, finalUrl: r.finalUrl, status: r.status, type: r.type, body: text });
     } catch { text = ''; }
   }
   state.robots = parseRobots(text);
@@ -137,14 +157,13 @@ function writeCache(url, rec) {
 export async function politeFetch(url, { accept = 'text/html,application/xhtml+xml,application/xml;q=0.9,*/*;q=0.5' } = {}) {
   let u;
   try { u = new URL(url); } catch { return { url, status: 0, body: '', skipped: 'bad url' }; }
-  if (!/^https?:$/.test(u.protocol)) return { url, status: 0, body: '', skipped: 'not http' };
-  if (REFUSED_HOSTS.test(u.hostname)) { stats.blocked += 1; return { url, status: 0, body: '', skipped: 'host is never scraped' }; }
+  const refused = refusal(u);
+  if (refused) { stats.blocked += 1; return { url, status: 0, body: '', skipped: refused }; }
   const cached = readCache(url);
   if (cached) { stats.cached += 1; return { url, finalUrl: cached.finalUrl, status: cached.status, body: cached.body, fetchedAt: cached.fetchedAt }; }
-  const robots = await getRobots(u.origin);
-  if (!robotsAllows(robots, u.pathname + u.search)) { stats.blocked += 1; return { url, status: 0, body: '', skipped: 'robots.txt disallows' }; }
   try {
-    const r = await rawGet(hostState(u.host), url, accept);
+    const r = await getFollowing(url, accept, async (to) => (robotsAllows(await getRobots(to.origin), to.pathname + to.search) ? null : 'robots.txt disallows'));
+    if (r.skipped) return { url, status: 0, body: '', skipped: r.skipped };
     const rec = { url, finalUrl: r.finalUrl, status: r.status, type: r.type, body: r.body };
     writeCache(url, rec);
     return { url, finalUrl: r.finalUrl, status: r.status, body: redact(r.body).text, fetchedAt: new Date().toISOString().slice(0, 10) };
