@@ -10,6 +10,7 @@
 import { createServer } from 'node:http';
 import { existsSync, readFileSync, statSync } from 'node:fs';
 import { extname, join, normalize, resolve } from 'node:path';
+import { checkSameOriginWrite, readNodeBody } from '../../vendor/request-guards/index.mjs';
 
 const ROOT = resolve(import.meta.dirname, '../..');
 const SOURCE = resolve(ROOT, '.design/design-system');
@@ -64,23 +65,37 @@ async function capture({ target, key, path, route }) {
   }
 }
 
-const readBody = (req) => new Promise((ok, fail) => {
-  let data = '';
-  req.on('data', (c) => { data += c; if (data.length > 1e5) req.destroy(); });
-  req.on('end', () => { try { ok(JSON.parse(data || '{}')); } catch (e) { fail(e); } });
-  req.on('error', fail);
-});
+// The edit endpoints read at most 100 KB, counted in bytes (request-guards, vendor/). A larger body is
+// answered 413, and a body that breaks off or does not match its length 400. An empty body reads as {}.
+const MAX_BODY = 100_000;
+const REFUSED = {
+  'cross-site': 'Edits are accepted from this machine only.',
+  origin: 'Edits are accepted from this machine only.',
+  'too-large': 'The edit is larger than 100 KB.',
+  'bad-length': 'The edit arrived incomplete.',
+};
+async function readBody(req) {
+  const read = await readNodeBody(req, { maxBytes: MAX_BODY });
+  if (!read.ok) return read;
+  return { ok: true, value: JSON.parse(Buffer.from(read.body).toString('utf8') || '{}') };
+}
 
 const json = (res, status, body) => { res.writeHead(status, { 'content-type': 'application/json', 'cache-control': 'no-store' }); res.end(JSON.stringify(body)); };
 
 createServer(async (req, res) => {
   const url = (req.url ?? '/').split('?')[0];
   if (review && req.method === 'POST' && (url === '/__design/check' || url === '/__design/edit')) {
-    // Only this machine's own pages may write.
-    const origin = req.headers.origin;
-    if (origin && !/^http:\/\/(127\.0\.0\.1|localhost)(:\d+)?$/.test(origin)) return json(res, 403, { problems: ['Edits are accepted from this machine only.'] });
+    // Only this server's own pages may write (request-guards, vendor/). A request with no Origin header,
+    // such as one from a command line tool on this machine, is still accepted.
+    const write = checkSameOriginWrite(
+      { method: req.method, origin: req.headers.origin, secFetchSite: req.headers['sec-fetch-site'] },
+      { expectedOrigin: [`http://${HOST}:${PORT}`, `http://localhost:${PORT}`], missingOrigin: 'allow' },
+    );
+    if (!write.ok) return json(res, write.status, { problems: [REFUSED[write.reason]] });
     try {
-      const body = await readBody(req);
+      const read = await readBody(req);
+      if (!read.ok) { res.setHeader('connection', 'close'); return json(res, read.status, { problems: [REFUSED[read.reason]] }); }
+      const body = read.value;
       if (url === '/__design/check') return json(res, 200, await edits.checkDesignEdit(body));
       const feedbackDir = process.env.GABF_DESIGN_FEEDBACK_DIR || resolve(ROOT, edits.FEEDBACK_DIR);
       return json(res, 200, await edits.applyDesignEdit({ ...body, feedbackDir, sanitize, capture }));
