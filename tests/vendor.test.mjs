@@ -32,8 +32,9 @@ test('every vendored file is unchanged and recorded, and every component carries
   }
   const present = record.components.flatMap((c) => walk(join(VENDOR, c.name))).map((f) => f.slice(ROOT.length + 1).split('\\').join('/'));
   assert.deepEqual(present.sort(), recorded.map((f) => f.to).sort());
-  const folders = readdirSync(VENDOR).filter((n) => statSync(join(VENDOR, n)).isDirectory()).sort();
-  assert.deepEqual(folders, record.components.map((c) => c.name).sort());
+  const top = readdirSync(VENDOR).sort();
+  assert.deepEqual(top, ['README.md', 'sources.json', ...record.components.map((c) => c.name)].sort());
+  for (const c of record.components) assert.ok(statSync(join(VENDOR, c.name)).isDirectory(), c.name);
   for (const c of record.components) {
     assert.equal(c.license, 'MIT', c.name);
     assert.match(readFileSync(join(VENDOR, c.name, 'LICENSE'), 'utf8'), /^MIT License/, c.name);

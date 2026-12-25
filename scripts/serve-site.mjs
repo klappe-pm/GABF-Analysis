@@ -16,7 +16,7 @@ import { createHandler } from '../vendor/static-site-check/serve.mjs';
 import { ROOT, parseArgs } from './lib/paths.mjs';
 
 // The key CloudFront asks the bucket for, after the viewer-request function. The vendored handler's
-// 'cloudfront' rules apply the same mapping; this function states it for the tests.
+// 'cloudfront' rules apply the same mapping; tests/serve-site.test.mjs checks the server against this function.
 export function objectKey(uri) {
   if (uri.endsWith('/')) return `${uri}index.html`;
   if (!extname(uri.split('/').pop())) return `${uri}/index.html`;
