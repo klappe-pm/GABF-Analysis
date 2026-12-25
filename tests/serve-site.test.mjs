@@ -14,6 +14,26 @@ test('a folder address with or without its slash reads the folder index; a file 
   assert.equal(objectKey('/gabf-dashboard.html'), '/gabf-dashboard.html');
 });
 
+test('the server reads the key objectKey names for every address', async () => {
+  const dir = mkdtempSync(join(tmpdir(), 'site-key-'));
+  const uris = ['/', '/beers/2026/', '/beers/2026', '/data/results.json', '/gabf-dashboard.html', '/v1.2', '/v2.0/', '/app.mjs'];
+  for (const uri of uris) {
+    const key = objectKey(uri);
+    mkdirSync(dirname(join(dir, key)), { recursive: true });
+    writeFileSync(join(dir, key), key);
+  }
+  writeFileSync(join(dir, '404.html'), 'not found');
+  const server = createSiteServer(dir);
+  await new Promise((done) => server.listen(0, '127.0.0.1', done));
+  const base = `http://127.0.0.1:${server.address().port}`;
+  try {
+    for (const uri of uris) {
+      const r = await fetch(base + uri);
+      assert.deepEqual([r.status, await r.text()], [200, objectKey(uri)], uri);
+    }
+  } finally { server.close(); }
+});
+
 test('a missing address answers with the 404 page and status 404', async () => {
   const dir = mkdtempSync(join(tmpdir(), 'site-serve-'));
   const put = (rel, text) => { mkdirSync(dirname(join(dir, rel)), { recursive: true }); writeFileSync(join(dir, rel), text); };

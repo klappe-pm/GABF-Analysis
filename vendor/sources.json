@@ -1,0 +1,54 @@
+{
+  "commit": "d2dd67dffed92a84fbbf520552db8a39e52f3999e41c2175887e45ca5d545247",
+  "components": [
+    {
+      "name": "request-guards",
+      "version": "0.1.0",
+      "license": "MIT",
+      "files": [
+        {
+          "from": "request-guards/LICENSE",
+          "to": "vendor/request-guards/LICENSE",
+          "sha256": "cdbcfa88e65338e8c42a24770a77319c399a42e6fe381b247d40e1ec66e3121c"
+        },
+        {
+          "from": "request-guards/src/index.mjs",
+          "to": "vendor/request-guards/index.mjs",
+          "sha256": "71d9b3c5f10600fa8dc48c8eb744cd6718cad3c05d8bc0c6513ff2eaca5ea76d"
+        }
+      ]
+    },
+    {
+      "name": "static-site-check",
+      "version": "0.2.0",
+      "license": "MIT",
+      "files": [
+        {
+          "from": "static-site-check/LICENSE",
+          "to": "vendor/static-site-check/LICENSE",
+          "sha256": "cdbcfa88e65338e8c42a24770a77319c399a42e6fe381b247d40e1ec66e3121c"
+        },
+        {
+          "from": "static-site-check/src/files.mjs",
+          "to": "vendor/static-site-check/files.mjs",
+          "sha256": "ac7c92572f6312c53dd4b8d990b53b44f04021daf95b3e506eb6fac4392f00e3"
+        },
+        {
+          "from": "static-site-check/src/options.mjs",
+          "to": "vendor/static-site-check/options.mjs",
+          "sha256": "b6f9257996ce89d0eba2093e11add5da2e115b13b2747a9cebeb77d6cff31371"
+        },
+        {
+          "from": "static-site-check/src/paths.mjs",
+          "to": "vendor/static-site-check/paths.mjs",
+          "sha256": "043cfb8167490bf3235527997a3f4a78f865fa26361dccdd3740b3103a59e265"
+        },
+        {
+          "from": "static-site-check/src/serve.mjs",
+          "to": "vendor/static-site-check/serve.mjs",
+          "sha256": "eef1aeaaad1699b014f8870cec1b03fd3edb603f79926ae045a8a405600e1e61"
+        }
+      ]
+    }
+  ]
+}
