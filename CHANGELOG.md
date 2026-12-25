@@ -4,6 +4,7 @@ Notable changes to GABF Analysis, newest first. Each entry links the merged pull
 
 ## Unreleased
 
+- Next.js is 16.5.3 in place of 16.4.1, which had published security advisories.
 - The filtered results download writes text that starts like a formula with a leading apostrophe, so a spreadsheet shows it and does not run it.
 - The brewery site scraper checks every redirect before following it, so one cannot lead to a refused host or a page its robots.txt disallows. A profile that fails no longer stops the run or loses the report.
 - The local servers use two small MIT licensed utilities copied into `vendor/`: static-site-check serves `_site/` with the CloudFront address rules (`npm run site:serve`) and `web/out` for the browser scripts, and request-guards checks the origin and bounds the body of the review edit endpoints. A malformed address no longer crashes `npm run site:serve`, and an edit over 100 KB is answered 413 instead of a dropped connection. `vendor/sources.json` records every copied file and `tests/vendor.test.mjs` fails on an edit.
